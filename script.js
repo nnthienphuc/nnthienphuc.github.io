@@ -92,46 +92,65 @@ const dictionary = {
 const root = document.documentElement;
 const language = document.querySelector('#language');
 const theme = document.querySelector('#theme');
+
 function stored(key) {
   try { return localStorage.getItem('portfolio.' + key); } catch { return null; }
 }
 function remember(key, value) {
   try { localStorage.setItem('portfolio.' + key, value); } catch {}
 }
+
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 const translated = [];
 while (walker.nextNode()) {
   const node = walker.currentNode;
   const english = node.nodeValue;
   const vietnamese = dictionary[english.trim()];
-  if (typeof vietnamese === 'string') translated.push([node, english, english.replace(english.trim(), vietnamese)]);
+  if (typeof vietnamese === 'string') {
+    translated.push([node, english, english.replace(english.trim(), vietnamese)]);
+  }
 }
+
 function refresh() {
   const vi = root.lang === 'vi';
   const dark = root.dataset.theme === 'dark';
   for (const [node, en, vn] of translated) node.nodeValue = vi ? vn : en;
-  document.querySelector('meta[name="description"]').content = vi ? "Khám phá dự án và kinh nghiệm của Nguyễn Ngọc Thiên Phúc trong phát triển API ASP.NET Core, ứng dụng React và hệ thống SQL Server." : "Explore Nguy\u1ec5n Ng\u1ecdc Thi\u00ean Ph\u00fac\u2019s full-stack projects and experience building ASP.NET Core APIs, React applications and SQL Server systems.";
+  document.querySelector('meta[name="description"]').content = vi
+    ? "Khám phá dự án và kinh nghiệm của Nguyễn Ngọc Thiên Phúc trong phát triển API ASP.NET Core, ứng dụng React và hệ thống SQL Server."
+    : "Explore Nguyễn Ngọc Thiên Phúc’s full-stack projects and experience building ASP.NET Core APIs, React applications and SQL Server systems.";
   document.title = vi ? 'Thiên Phúc · Lập trình viên full-stack' : 'Thiên Phúc · Full-stack developer';
-  language.textContent = vi ? 'EN' : 'VI';
+
+  language.setAttribute('aria-checked', String(vi));
   language.setAttribute('aria-label', vi ? 'Chuyển sang tiếng Anh' : 'Switch to Vietnamese');
-  theme.textContent = vi ? (dark ? 'Sáng' : 'Tối') : (dark ? 'Light' : 'Dark');
-  theme.setAttribute('aria-label', vi ? 'Chuyển sang giao diện ' + theme.textContent.toLowerCase() : 'Switch to ' + theme.textContent.toLowerCase() + ' mode');
+
+  theme.setAttribute('aria-checked', String(dark));
+  theme.setAttribute(
+    'aria-label',
+    vi
+      ? (dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối')
+      : (dark ? 'Switch to light mode' : 'Switch to dark mode')
+  );
+
   document.querySelector('.portrait img').alt = vi ? 'Chân dung Thiên Phúc' : 'Portrait of Thiên Phúc';
 }
+
 root.lang = stored('language') === 'vi' ? 'vi' : 'en';
 root.dataset.theme = stored('theme') === 'light' ? 'light' : 'dark';
 refresh();
+
 language.addEventListener('click', () => {
   root.lang = root.lang === 'en' ? 'vi' : 'en';
-  remember('language',root.lang);
-  refresh();
-});
-theme.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-  remember('theme',root.dataset.theme);
+  remember('language', root.lang);
   refresh();
 });
 
+theme.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  remember('theme', root.dataset.theme);
+  refresh();
+});
+
+// EmailJS setup
 if (window.emailjs) {
   emailjs.init({ publicKey: 'at_MwKRnpK0Owe9uR' });
 }
@@ -161,11 +180,19 @@ form.addEventListener('submit', async event => {
     return;
   }
 
+  const toName = data.get('sender')?.toString().trim() || '';
+  const toEmail = data.get('email')?.toString().trim() || '';
+  const phone = data.get('phone')?.toString().trim() || 'Not provided';
+  const message = data.get('message')?.toString().trim() || '';
+
   const params = {
-    sender: data.get('sender')?.toString().trim(),
-    email: data.get('email')?.toString().trim(),
-    phone: data.get('phone')?.toString().trim() || '',
-    message: data.get('message')?.toString().trim()
+    toName,
+    toEmail,
+    phone,
+    message,
+    subject: vi
+      ? `Cảm ơn ${toName} đã liên hệ với Thiên Phúc!`
+      : `Thanks for reaching out, ${toName}!`
   };
 
   isSending = true;
@@ -198,20 +225,41 @@ form.addEventListener('submit', async event => {
   }
 });
 
-const buttons=document.querySelectorAll('[data-panel]');
-buttons.forEach((button,index)=>button.addEventListener('click',()=>{document.querySelectorAll('.wp').forEach((panel,i)=>{panel.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index));});}));
-document.querySelector('#wm-mask').addEventListener('click',event=>{const button=event.currentTarget;const hide=button.getAttribute('aria-pressed')==='false';button.setAttribute('aria-pressed',String(hide));document.querySelectorAll('[data-value]').forEach(el=>el.textContent=hide?'••••••':el.dataset.value);});
+const buttons = document.querySelectorAll('[data-panel]');
+buttons.forEach((button, index) => button.addEventListener('click', () => {
+  document.querySelectorAll('.wp').forEach((panel, i) => {
+    panel.hidden = i !== index;
+    buttons[i].setAttribute('aria-pressed', String(i === index));
+  });
+}));
+
+document.querySelector('#wm-mask').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const hide = button.getAttribute('aria-pressed') === 'false';
+  button.setAttribute('aria-pressed', String(hide));
+  document.querySelectorAll('[data-value]').forEach(el => {
+    el.textContent = hide ? '••••••' : el.dataset.value;
+  });
+});
 
 const role = document.querySelector('#typing-role');
-const titles = ['Full-stack Developer','Back-end Engineer','.NET Developer'];
+const titles = ['Full-stack Developer', 'Back-end Engineer', '.NET Developer'];
 let titleIndex = 0, deleting = true;
-function typeRole(){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){role.textContent=titles[0];return;}
- const title=titles[titleIndex];
- const length=role.textContent.length+(deleting?-1:1);
- role.textContent=title.slice(0,length);
- if(length===0){titleIndex=(titleIndex+1)%titles.length;deleting=false;}
- if(length===title.length){deleting=true;}
- setTimeout(typeRole,length===title.length?2200:deleting?35:75);
+function typeRole() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    role.textContent = titles[0];
+    return;
+  }
+  const title = titles[titleIndex];
+  const length = role.textContent.length + (deleting ? -1 : 1);
+  role.textContent = title.slice(0, length);
+  if (length === 0) {
+    titleIndex = (titleIndex + 1) % titles.length;
+    deleting = false;
+  }
+  if (length === title.length) {
+    deleting = true;
+  }
+  setTimeout(typeRole, length === title.length ? 2200 : deleting ? 35 : 75);
 }
-setTimeout(typeRole,2200);
+setTimeout(typeRole, 2200);
