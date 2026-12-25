@@ -1080,11 +1080,14 @@ address {
   color: var(--ink);
 }
 
+/* Fix 1: Pill logo nntp. (không bị cắt, không rớt dấu chấm) */
 .mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: auto;
+  min-width: 68px;
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
@@ -1092,6 +1095,7 @@ address {
   color: #271627;
   font: 800 0.95rem/1 "Segoe UI", system-ui, sans-serif;
   letter-spacing: -0.02em;
+  white-space: nowrap;
   text-decoration: none;
   transition: transform .18s ease, box-shadow .18s ease;
 }
@@ -1105,4 +1109,32 @@ address {
   color: #271627;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px color-mix(in srgb, #fc92b3 45%, transparent);
+}
+
+:root:not([data-theme="dark"]) {
+  --paper: #f7f7fb;
+  --surface: #ffffff;
+  --tint: #f1eff6;
+  --line: #e2dfea;
+}
+
+:root:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(ellipse 65% 420px at 78% 0%, color-mix(in srgb, var(--accent) 4%, transparent), transparent),
+    var(--paper);
+}
+
+:root:not([data-theme="dark"]) .featured {
+  --ink: #201b31;
+  --sub: #575269;
+  --line: #dedae8;
+  --surface: #ffffff;
+  --tint: #f3eff7;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(32, 27, 49, 0.05);
+}
+
+:root:not([data-theme="dark"]) .featured .wm {
+  border-color: #d6d1e2;
 }
