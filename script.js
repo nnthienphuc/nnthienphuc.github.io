@@ -1,419 +1,217 @@
-// ============================
-// Navbar + Active Section
-// ============================
-const menuIcon = document.querySelector("#menu-icon");
-const navbar = document.querySelector(".navbar");
-const sections = document.querySelectorAll("section[id]");
-const navLinks = document.querySelectorAll("header nav a");
-
-function updateActiveNav() {
-  const top = window.scrollY;
-
-  sections.forEach((sec) => {
-    const id = sec.id;
-    if (!id) return;
-
-    const offset = sec.offsetTop - 150;
-    const height = sec.offsetHeight;
-
-    if (top >= offset && top < offset + height) {
-      navLinks.forEach((link) => link.classList.remove("active"));
-      document
-        .querySelector(`header nav a[href="#${id}"]`)
-        ?.classList.add("active");
-    }
-  });
-}
-
-// ✅ Throttle scroll bằng requestAnimationFrame (mượt nhất cho mobile)
-let rafPending = false;
-function onScrollThrottled() {
-  if (rafPending) return;
-  rafPending = true;
-
-  requestAnimationFrame(() => {
-    updateActiveNav();
-    rafPending = false;
-  });
-}
-
-window.addEventListener("scroll", onScrollThrottled, { passive: true });
-
-menuIcon?.addEventListener("click", () => {
-  menuIcon.classList.toggle("bx-x");
-  navbar?.classList.toggle("active");
-});
-
-// Click nav -> close menu on mobile
-navLinks.forEach((a) => {
-  a.addEventListener("click", () => {
-    navbar?.classList.remove("active");
-    menuIcon?.classList.remove("bx-x");
-  });
-});
-
-// ============================
-// EmailJS + Anti-spam Cooldown
-// ============================
-let cooldownTimer = null;
-
-const COOLDOWN_MS = 30000; // 30s
-const LAST_SENT_KEY = "contact_last_sent_at";
-
-function getRemainingCooldownMs() {
-  const last = Number(localStorage.getItem(LAST_SENT_KEY) || "0");
-  const now = Date.now();
-  const remain = COOLDOWN_MS - (now - last);
-  return remain > 0 ? remain : 0;
-}
-
-function applyCooldownOnLoad() {
-  const sendButton =
-    document.getElementById("sendBtn") ||
-    document.querySelector(".form-group .btn");
-  const statusEl = document.getElementById("formStatus");
-  if (!sendButton) return;
-
-  const oldText = sendButton.dataset.originalText || "Send Message";
-
-  const setStatus = (msg, type) => {
-    if (!statusEl) return;
-    statusEl.textContent = msg || "";
-    statusEl.className = `form-status ${type || ""}`.trim();
-  };
-
-  const tick = () => {
-    const remain = getRemainingCooldownMs();
-
-    if (remain <= 0) {
-      sendButton.disabled = false;
-      sendButton.textContent = oldText;
-      setStatus("", "");
-      return false;
-    }
-
-    const sec = Math.ceil(remain / 1000);
-    sendButton.disabled = true;
-    sendButton.textContent = `Wait ${sec}s`;
-    setStatus(`Please wait ${sec}s before sending again.`, "error");
-    return true;
-  };
-
-  if (cooldownTimer) {
-    clearInterval(cooldownTimer);
-    cooldownTimer = null;
-  }
-
-  if (tick()) {
-    cooldownTimer = setInterval(() => {
-      if (!tick()) {
-        clearInterval(cooldownTimer);
-        cooldownTimer = null;
-      }
-    }, 1000);
-  }
-}
-
-async function sendMail() {
-  const sendButton =
-    document.getElementById("sendBtn") ||
-    document.querySelector(".form-group .btn");
-
-  const statusEl = document.getElementById("formStatus");
-  const oldText =
-    (sendButton && sendButton.dataset.originalText) || "Send Message";
-
-  const setStatus = (msg, type) => {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    statusEl.className = `form-status ${type || ""}`.trim();
-  };
-
-  // ===== cooldown check =====
-  const remain = getRemainingCooldownMs();
-  if (remain > 0) {
-    const sec = Math.ceil(remain / 1000);
-    setStatus(`Please wait ${sec}s before sending again.`, "error");
-    return;
-  }
-
-  // ===== validate =====
-  const toName = document.querySelector("#toName")?.value.trim() || "";
-  const toEmail = document.querySelector("#toEmail")?.value.trim() || "";
-  const phone = document.querySelector("#phone")?.value.trim() || "";
-  const message = document.querySelector("#message")?.value.trim() || "";
-
-  if (!toName || !toEmail || !message) {
-    setStatus("Please fill in Name, Email, and Message.", "error");
-    return;
-  }
-
-  // honeypot
-  const honey = document.querySelector("#company");
-  if (honey && honey.value.trim()) {
-    setStatus("✅ Message sent successfully!", "success");
-    return;
-  }
-
-  // EmailJS not loaded -> prevent breaking
-  if (!window.emailjs) {
-    setStatus("❌ Email service unavailable. Please try again later.", "error");
-    return;
-  }
-
-  // ===== UI loading =====
-  if (sendButton) {
-    sendButton.disabled = true;
-    sendButton.classList.add("is-loading");
-    sendButton.textContent = oldText;
-  }
-  setStatus("Sending...", "");
-
-  const params = {
-    toName,
-    toEmail,
-    phone,
-    message,
-    subject: "We received your message via Portfolio Website",
-  };
-
-  const serviceID = "service_aubetcr";
-  const templateAutoReply = "template_287p8yr";
-  const templateNotifyOwner = "template_vm5242a";
-
-  try {
-    await Promise.all([
-      emailjs.send(serviceID, templateAutoReply, params),
-      emailjs.send(serviceID, templateNotifyOwner, params),
-    ]);
-
-    localStorage.setItem(LAST_SENT_KEY, String(Date.now()));
-    applyCooldownOnLoad();
-
-    setStatus(
-      "✅ Message sent successfully! I will get back to you soon.",
-      "success",
-    );
-
-    // reset form
-    const nameEl = document.querySelector("#toName");
-    const emailEl = document.querySelector("#toEmail");
-    const phoneEl = document.querySelector("#phone");
-    const msgEl = document.querySelector("#message");
-
-    if (nameEl) nameEl.value = "";
-    if (emailEl) emailEl.value = "";
-    if (phoneEl) phoneEl.value = "";
-    if (msgEl) msgEl.value = "";
-  } catch (err) {
-    console.error(err);
-
-    localStorage.setItem(LAST_SENT_KEY, String(Date.now()));
-    applyCooldownOnLoad();
-
-    setStatus("❌ Failed to send. Please try again later.", "error");
-  } finally {
-    sendButton?.classList.remove("is-loading");
-  }
-}
-
-// ============================
-// Project Details (Static Data)
-// ============================
-const PROJECTS = {
-  "wealth-management-platform": {
-    title: "Wealth Management Platform (Cloud-Native)",
-    liveUrl: "https://app.nnthienphuc.me",
-    githubUrl:
-      "https://github.com/nnthienphuc/Wealth_Management_Platform",
-    drivePreviewUrl:
-      "https://drive.google.com/file/d/1aZ1nwTcVQXKgQFtaw2OTGgAawxhIfH-d/preview",
-    description:
-      "My Wealth Management Platform is a cloud-deployed, decoupled full-stack system. It handles complex financial calculations - such as realized/unrealized PnL and average cost-aligned with strict broker standards. The architecture features a decoupled frontend and backend, secure email activation and password reset flows via SendGrid, and backend background workers fetching live market prices. The infrastructure is entirely cloud-native: relational data and image assets reside on Azure, the REST API is hosted on Render, and the React frontend is delivered globally via Vercel. The entire ecosystem is secured, cached, and routed behind Cloudflare.",
-    tech: [
-      {
-        label: "Backend",
-        value:
-          "ASP.NET Core Web API, EF Core, Hosted Services (Background Workers)",
-      },
-      {
-        label: "Frontend",
-        value: "React (Vite), TailwindCSS, Axios",
-      },
-      {
-        label: "Database & Storage",
-        value: "Azure SQL Database, Azure Blob Storage",
-      },
-      {
-        label: "Auth & APIs",
-        value: "JWT, Google OAuth, SendGrid Email API",
-      },
-      {
-        label: "Infrastructure",
-        value: "Render (BE), Vercel (FE), Cloudflare (DNS/Security)",
-      },
-    ],
-  },
-
-  "smart-library-system": {
-    title: "Smart Library System (AI-powered)",
-    drivePreviewUrl:
-      "https://drive.google.com/file/d/11-u6CL-ASD72iss3-mxdSB1X3esIHTyM/preview",
-    githubUrl: "https://github.com/nnthienphuc/Smart_Library_System",
-    description:
-      "An intelligent library management system designed to digitalize and automate core library operations while enhancing user experience through an AI-powered recommendation agent. The system manages books, authors, publishers, users, staff, memberships, and borrowing/return workflows via a role-based platform. An AI Agent is integrated using n8n to analyze uploaded documents (PDF/text), generate semantic embeddings, and answer user questions or recommend books based on natural language queries. The solution supports both librarians and readers with real-time search, tracking, statistics, and personalized assistance, replacing traditional manual processes with a scalable, modern, and intelligent system.",
-    tech: [
-      {
-        label: "Backend",
-        value:
-          "ASP.NET Core RESTful API, Repository Pattern, EF Core, JWT Authentication",
-      },
-      {
-        label: "Frontend (Web)",
-        value: "ReactJS (Staff/Admin & Reader-facing applications)",
-      },
-      {
-        label: "Mobile App",
-        value: "React Native (Reader-facing application)",
-      },
-      { label: "Database", value: "PostgreSQL" },
-      {
-        label: "AI Agent",
-        value:
-          "n8n (Workflow Orchestration), Pinecone (Vector DB), Google Gemini (LLM & Embeddings)",
-      },
-      {
-        label: "Deploy & Tools",
-        value:
-          "Docker, Postman, GitHub, Visual Studio, VS Code, Android Studio",
-      },
-    ],
-  },
-
-  "supply-distributed-db": {
-    title: "Supply Management System (Distributed Database)",
-    drivePreviewUrl:
-      "https://drive.google.com/file/d/1b33B0FycZAJi3h8wohtXuhV6aMFUJcjN/preview",
-    description:
-      "A desktop application designed to manage inventory import and export operations for a company with two branches, built on a distributed database architecture. The system handles employees, warehouses, materials, purchase orders, goods receipts, and delivery notes with full business validation. Data is horizontally fragmented across multiple servers, where each branch stores its own transactional documents while shared reference data (employees and warehouses) is centralized for cross-branch lookup. The application enforces role-based access control (Company, Branch, User), branch-level data isolation, and business constraints such as preventing stock-in without purchase orders and limiting quantities based on ordered amounts. All core operations and reports are implemented using stored procedures, providing secure, consistent, and scalable data processing.",
-    githubUrl:
-      "https://github.com/nnthienphuc/PTIT-Co-So-Du-Lieu-Phan-Tan-De-Tai-Quan-Ly-Vat-Tu",
-    tech: [
-      { label: "Desktop", value: "C# .NET WinForms/WinApp" },
-      { label: "UI", value: "DevExpress" },
-      { label: "Database", value: "SQL Server (multi-server)" },
-      { label: "Deploy & Tools", value: "GitHub, Visual Studio" },
-    ],
-  },
+const dictionary = {
+  "Nov 2026 – Present": "11/2026 – nay",
+  "IT Technician / Full-stack Support": "Kỹ thuật viên CNTT / Hỗ trợ phát triển full-stack",
+  "ASP.NET Core Back-end Intern": "Thực tập sinh Back-end ASP.NET Core",
+  "Software Engineering": "Kỹ thuật phần mềm",
+  "Posts and Telecommunications Institute of Technology (PTIT HCM)": "Học viện Công nghệ Bưu chính Viễn thông cơ sở TP.HCM",
+  "Continuous Learning": "Học tập liên tục",
+  "Hi, it's": "Chào bạn, mình là",
+  "Thien Phuc": "Thiên Phúc",
+  "I design and build scalable web applications with ASP.NET Core, React, and SQL Server—from clean RESTful APIs and database schemas to responsive interfaces.": "Mình thiết kế và phát triển ứng dụng web với ASP.NET Core, React và SQL Server — từ xây dựng RESTful API, tối ưu cơ sở dữ liệu đến giao diện người dùng mượt mà.",
+  "Built with clean code & attention to detail.": "Xây dựng với code sạch và sự chỉn chu trong từng chi tiết.",
+  "Experience & Learning": "Kinh nghiệm & Học vấn",
+  "Distributed database": "Cơ sở dữ liệu phân tán",
+  "Trade and attachment data flow": "Luồng dữ liệu giao dịch và tệp đính kèm",
+  "Web client": "Giao diện web",
+  "Save trade": "Lưu giao dịch",
+  "Upload chart": "Lưu biểu đồ",
+  "Portfolio preview": "Xem thử",
+  "Architecture": "Kiến trúc",
+  "Engineering": "Kỹ thuật",
+  "Portfolio overview": "Tổng quan danh mục",
+  "Illustrative portfolio · VND": "Danh mục minh họa · VND",
+  "Mask amounts": "Ẩn số tiền",
+  "Total assets": "Tổng tài sản",
+  "Cash": "Tiền mặt",
+  "Unrealized gain": "Lãi chưa thực hiện",
+  "Realized gain": "Lãi đã thực hiện",
+  "Assets by account": "Tài sản theo tài khoản",
+  "Investments by holding": "Phân bổ vốn đầu tư",
+  "Recent trades": "Giao dịch gần đây",
+  "Date": "Ngày",
+  "Side": "Loại",
+  "Asset": "Tài sản",
+  "Quantity": "Số lượng",
+  "Buy": "Mua",
+  "Sell": "Bán",
+  "How the application fits together": "Các thành phần của ứng dụng",
+  "Inside the implementation": "Chi tiết triển khai",
+  "Cost basis and returns": "Giá vốn và lãi lỗ",
+  "Average cost tracks the cost of a position. Gains on sales are reported separately from gains on open holdings.": "Giá vốn bình quân phản ánh chi phí của vị thế. Hệ thống tách lãi lỗ khi bán khỏi lãi lỗ của phần tài sản còn nắm giữ.",
+  "Market prices": "Giá thị trường",
+  "Background workers refresh the quotes used to value stocks and crypto.": "Các tác vụ nền cập nhật giá để định giá cổ phiếu và tiền mã hóa.",
+  "Trade journal": "Nhật ký giao dịch",
+  "Attach a chart to a trade note to keep the reasoning behind a buy or sell decision.": "Gắn biểu đồ vào ghi chú giao dịch để lưu lại cơ sở cho quyết định mua hoặc bán.",
+  "Account access": "Truy cập tài khoản",
+  "JWT authenticates API requests. SendGrid delivers activation and password reset emails.": "API xác thực yêu cầu bằng JWT. SendGrid gửi email kích hoạt và đặt lại mật khẩu.",
+  "Projects": "Dự án",
+  "Experience": "Kinh nghiệm",
+  "Services": "Dịch vụ",
+  "Contact": "Liên hệ",
+  "Explore my work": "Xem dự án",
+  "Résumé": "CV",
+  "Selected projects": "Dự án tiêu biểu",
+  "Watch demo": "Xem video",
+  "Open live app": "Mở ứng dụng",
+  "Inside the project": "Chi tiết dự án",
+  "Backend": "Phía máy chủ",
+  "Frontend": "Giao diện",
+  "Database & Storage": "Cơ sở dữ liệu và lưu trữ",
+  "Auth & APIs": "Xác thực và API",
+  "Infrastructure": "Hạ tầng",
+  "Get in touch": "Liên hệ",
+  "Write a message": "Viết lời nhắn",
+  "Full name": "Họ và tên",
+  "Phone (optional)": "Điện thoại (không bắt buộc)",
+  "Message": "Nội dung",
+  "Send message": "Gửi tin nhắn",
+  "ASP.NET Core Web API, EF Core, Hosted Services (Background Workers)": "ASP.NET Core Web API, EF Core, tác vụ nền với Hosted Services",
+  "Render (BE), Vercel (FE), Cloudflare (DNS/Security)": "Render (API), Vercel (web), Cloudflare (DNS và bảo mật)",
+  "The platform calculates average cost and realized and unrealized gains. Background workers refresh market prices, and SendGrid handles account activation and password resets. The React client and REST API deploy independently, with data and chart images stored on Azure.": "Nền tảng tính giá vốn bình quân, lãi lỗ đã thực hiện và chưa thực hiện. Các tác vụ nền cập nhật giá thị trường, còn SendGrid gửi email kích hoạt và đặt lại mật khẩu. Giao diện React và REST API được triển khai độc lập, dữ liệu và ảnh biểu đồ được lưu trên Azure.",
+  "Designing and building maintainable RESTful APIs and business logic with C#, ASP.NET Core Web API, and Entity Framework Core (Fluent API), including authentication, authorization, and complex calculation workflows.": "Thiết kế và xây dựng RESTful API cùng xử lý nghiệp vụ bằng C#, ASP.NET Core Web API và Entity Framework Core (Fluent API), bao gồm xác thực, phân quyền và các luồng tính toán phức tạp.",
+  "Building end-to-end web applications pairing ASP.NET Core back-ends with responsive React (Vite) and TailwindCSS front-ends, ensuring clean architecture and smooth API integration.": "Phát triển ứng dụng web trọn gói kết hợp back-end ASP.NET Core với front-end React (Vite) và TailwindCSS, đảm bảo kiến trúc sạch và tích hợp API mượt mà.",
+  "Modeling relational databases in SQL Server and Azure SQL, writing optimized queries, managing migrations, containerizing with Docker, and deploying apps to Render and Azure Storage.": "Thiết kế cơ sở dữ liệu quan hệ trên SQL Server và Azure SQL, tối ưu hóa truy vấn, quản lý migration, đóng gói Docker và triển khai ứng dụng lên Render, Azure Storage.",
+  "Managing domains, DNS, hosting/VPS, Lark Workspace, and office IT infrastructure, alongside troubleshooting hardware/network issues and coordinating app/web deployments.": "Quản trị tên miền, DNS, hosting/VPS, Lark Workspace và hạ tầng CNTT văn phòng, kèm xử lý sự cố phần cứng/mạng và hỗ trợ triển khai web/app.",
+  "9 Months": "9 tháng",
+  "Manage company domains, DNS, hosting/VPS, Lark Workspace, and office IT infrastructure (hardware, network, and troubleshooting).": "Quản trị hệ thống tên miền, DNS, hosting/VPS, Lark Workspace và hạ tầng CNTT văn phòng (phần cứng, mạng, xử lý sự cố).",
+  "Gather requirements, ideate, design, develop, and deploy websites and internal web applications for clients and internal teams—including building an internal HR & Admin management system.": "Trao đổi yêu cầu, lên ý tưởng, thiết kế, lập trình và triển khai (deploy) website cho khách hàng cũng như ứng dụng nội bộ — bao gồm xây dựng hệ thống quản lý nhân sự – hành chính (HR & Admin).",
+  "Support software testing and coordinate back-office preparation for iOS/Android app store deployments (D-U-N-S, Apple Developer, Google Play).": "Kiểm thử phần mềm và phụ trách back-office cho việc triển khai ứng dụng lên App Store & Google Play (D-U-N-S, Apple Developer, Google Play).",
+  "Developed and maintained back-end modules for a retail management system using C#, ASP.NET Core, and SQL Server.": "Phát triển và bảo trì các module back-end cho hệ thống quản lý bán lẻ bằng C#, ASP.NET Core và SQL Server.",
+  "Built RESTful APIs and implemented data persistence layers with Entity Framework Core.": "Xây dựng RESTful API và xử lý tầng dữ liệu với Entity Framework Core.",
+  "Collaborated with the team on debugging, testing, and delivering scheduled features.": "Phối hợp cùng team trong việc debug, kiểm thử và hoàn thiện tính năng theo tiến độ.",
+  "Studied Software Engineering at PTIT Ho Chi Minh City campus.": "Theo học chuyên ngành Kỹ thuật Phần mềm tại Học viện Công nghệ Bưu chính Viễn thông (PTIT) cơ sở TP.HCM.",
+  "Focused on back-end architecture, relational databases, and full-stack web development.": "Tập trung vào kiến trúc back-end, cơ sở dữ liệu quan hệ và phát triển web full-stack.",
+  "Achieved English proficiency certification (TOEIC LR 670).": "Đạt chứng chỉ tiếng Anh TOEIC LR 670.",
+  "Practice Java Data Structures & Algorithms on LeetCode using IntelliJ IDEA and JUnit tests (no inline AI autocompletion).": "Luyện tập Cấu trúc dữ liệu & Giải thuật bằng Java trên LeetCode (viết và kiểm thử JUnit local trên IntelliJ IDEA, không dùng AI tự động điền code).",
+  "Continuously refine full-stack system design, API optimization, and cloud deployment skills.": "Liên tục trau dồi tư duy thiết kế hệ thống full-stack, tối ưu API và triển khai cloud.",
+  "A full-stack multi-currency investment tracking platform for equities and crypto. Supports buy/sell/dividend workflows with automated fee and tax calculations, segregated VND/USD realized P&L reporting, delayed market quotes, and a responsive investor dashboard with privacy masking.": "Nền tảng quản lý danh mục đầu tư đa tiền tệ (chứng khoán & crypto) full-stack. Hỗ trợ nghiệp vụ mua/bán/cổ tức kèm tự động tính phí và thuế, tách bạch lãi/lỗ đã thực hiện theo VND/USD, cập nhật giá thị trường trễ và dashboard có chế độ ẩn số liệu nhạy cảm.",
+  "A web and mobile library system for borrowing, returns and catalogue searches. An n8n workflow uses Pinecone and Gemini to answer questions and recommend books from uploaded documents.": "Hệ thống thư viện trên web và di động hỗ trợ mượn trả và tra cứu danh mục sách. Quy trình n8n dùng Pinecone và Gemini để trả lời câu hỏi và gợi ý sách dựa trên tài liệu tải lên.",
+  "A WinForms inventory application for two branches. SQL Server stores transactions by branch, and stored procedures validate goods receipts against purchase orders and generate reports.": "Ứng dụng WinForms quản lý kho cho hai chi nhánh. SQL Server lưu chứng từ theo chi nhánh, còn các thủ tục lưu trữ đối chiếu phiếu nhập với đơn mua và lập báo cáo."
 };
 
-// ============================
-// Modal Logic
-// ============================
-const modalOverlay = document.getElementById("projectModal");
-const modalTitle = document.getElementById("modalTitle");
-const modalDesc = document.getElementById("modalDescription");
-const modalTech = document.getElementById("modalTech");
-const modalGithub = document.getElementById("modalGithub");
-const modalLiveProject = document.getElementById("modalLiveProject");
+const root = document.documentElement;
+const language = document.querySelector('#language');
+const theme = document.querySelector('#theme');
+function stored(key) {
+  try { return localStorage.getItem('portfolio.' + key); } catch { return null; }
+}
+function remember(key, value) {
+  try { localStorage.setItem('portfolio.' + key, value); } catch {}
+}
+const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+const translated = [];
+while (walker.nextNode()) {
+  const node = walker.currentNode;
+  const english = node.nodeValue;
+  const vietnamese = dictionary[english.trim()];
+  if (typeof vietnamese === 'string') translated.push([node, english, english.replace(english.trim(), vietnamese)]);
+}
+function refresh() {
+  const vi = root.lang === 'vi';
+  const dark = root.dataset.theme === 'dark';
+  for (const [node, en, vn] of translated) node.nodeValue = vi ? vn : en;
+  document.querySelector('meta[name="description"]').content = vi ? "Khám phá dự án và kinh nghiệm của Nguyễn Ngọc Thiên Phúc trong phát triển API ASP.NET Core, ứng dụng React và hệ thống SQL Server." : "Explore Nguy\u1ec5n Ng\u1ecdc Thi\u00ean Ph\u00fac\u2019s full-stack projects and experience building ASP.NET Core APIs, React applications and SQL Server systems.";
+  document.title = vi ? 'Thiên Phúc · Lập trình viên full-stack' : 'Thiên Phúc · Full-stack developer';
+  language.textContent = vi ? 'EN' : 'VI';
+  language.setAttribute('aria-label', vi ? 'Chuyển sang tiếng Anh' : 'Switch to Vietnamese');
+  theme.textContent = vi ? (dark ? 'Sáng' : 'Tối') : (dark ? 'Light' : 'Dark');
+  theme.setAttribute('aria-label', vi ? 'Chuyển sang giao diện ' + theme.textContent.toLowerCase() : 'Switch to ' + theme.textContent.toLowerCase() + ' mode');
+  document.querySelector('.portrait img').alt = vi ? 'Chân dung Thiên Phúc' : 'Portrait of Thiên Phúc';
+}
+root.lang = stored('language') === 'vi' ? 'vi' : 'en';
+root.dataset.theme = stored('theme') === 'light' ? 'light' : 'dark';
+refresh();
+language.addEventListener('click', () => {
+  root.lang = root.lang === 'en' ? 'vi' : 'en';
+  remember('language',root.lang);
+  refresh();
+});
+theme.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  remember('theme',root.dataset.theme);
+  refresh();
+});
 
-const closeBtn1 = document.getElementById("modalCloseBtn");
-const closeBtn2 = document.getElementById("modalCloseBtn2");
-const modalFrame = document.getElementById("modalFrame");
-const loading = document.getElementById("videoLoading");
+if (window.emailjs) {
+  emailjs.init({ publicKey: 'at_MwKRnpK0Owe9uR' });
+}
 
-function openProjectModal(projectId) {
-  const data = PROJECTS[projectId];
-  if (!data || !modalOverlay) return;
+const form = document.querySelector('form');
+const submitBtn = form.querySelector('button');
+const statusEl = document.querySelector('#form-status');
+let isSending = false;
+const COOLDOWN_MS = 60 * 1000;
 
-  modalTitle.textContent = data.title || "Project";
-  modalDesc.textContent = data.description || "";
-  if (modalGithub) modalGithub.href = data.githubUrl || "#";
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const vi = root.lang === 'vi';
 
-  if (modalLiveProject) {
-    if (data.liveUrl) {
-      modalLiveProject.href = data.liveUrl;
-      modalLiveProject.style.display = "inline-block";
-    } else {
-      modalLiveProject.style.display = "none";
+  const data = new FormData(form);
+  if (data.get('website')) return;
+  if (isSending) return;
+
+  const lastSent = Number(stored('lastEmailSent') || 0);
+  const remaining = Math.ceil((COOLDOWN_MS - (Date.now() - lastSent)) / 1000);
+  if (remaining > 0) {
+    if (statusEl) {
+      statusEl.textContent = vi
+        ? `Vui lòng đợi ${remaining} giây trước khi gửi tiếp.`
+        : `Please wait ${remaining}s before sending another message.`;
     }
+    return;
   }
 
-  if (loading) loading.style.display = "block";
+  const params = {
+    sender: data.get('sender')?.toString().trim(),
+    email: data.get('email')?.toString().trim(),
+    phone: data.get('phone')?.toString().trim() || '',
+    message: data.get('message')?.toString().trim()
+  };
 
-  if (modalFrame) {
-    modalFrame.onload = () => {
-      if (loading) loading.style.display = "none";
-    };
-    modalFrame.src = data.drivePreviewUrl || "";
-  } else {
-    if (loading) loading.style.display = "none";
+  isSending = true;
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.textContent;
+  submitBtn.textContent = vi ? 'Đang gửi...' : 'Sending...';
+  if (statusEl) statusEl.textContent = '';
+
+  try {
+    await emailjs.send('service_aubetcr', 'template_vm5242a', params);
+    await emailjs.send('service_aubetcr', 'template_287p8yr', params);
+
+    remember('lastEmailSent', String(Date.now()));
+    form.reset();
+    if (statusEl) {
+      statusEl.textContent = vi
+        ? 'Đã gửi thành công! Mình sẽ phản hồi sớm.'
+        : 'Message sent! I will get back to you soon.';
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.textContent = vi
+        ? 'Gửi thất bại. Bạn vui lòng thử lại hoặc gửi trực tiếp qua email.'
+        : 'Failed to send. Please try again or email me directly.';
+    }
+  } finally {
+    isSending = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
   }
+});
 
-  if (modalTech) {
-    modalTech.innerHTML = "";
-    (data.tech || []).forEach((t) => {
-      const div = document.createElement("div");
-      div.className = "tech-item";
-      div.innerHTML = `<strong>${t.label}</strong><span>${t.value}</span>`;
-      modalTech.appendChild(div);
-    });
-  }
+const buttons=document.querySelectorAll('[data-panel]');
+buttons.forEach((button,index)=>button.addEventListener('click',()=>{document.querySelectorAll('.wp').forEach((panel,i)=>{panel.hidden=i!==index;buttons[i].setAttribute('aria-pressed',String(i===index));});}));
+document.querySelector('#wm-mask').addEventListener('click',event=>{const button=event.currentTarget;const hide=button.getAttribute('aria-pressed')==='false';button.setAttribute('aria-pressed',String(hide));document.querySelectorAll('[data-value]').forEach(el=>el.textContent=hide?'••••••':el.dataset.value);});
 
-  modalOverlay.classList.add("show");
-  modalOverlay.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+const role = document.querySelector('#typing-role');
+const titles = ['Full-stack Developer','Back-end Engineer','.NET Developer'];
+let titleIndex = 0, deleting = true;
+function typeRole(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){role.textContent=titles[0];return;}
+ const title=titles[titleIndex];
+ const length=role.textContent.length+(deleting?-1:1);
+ role.textContent=title.slice(0,length);
+ if(length===0){titleIndex=(titleIndex+1)%titles.length;deleting=false;}
+ if(length===title.length){deleting=true;}
+ setTimeout(typeRole,length===title.length?2200:deleting?35:75);
 }
-
-function closeProjectModal() {
-  if (!modalOverlay) return;
-
-  modalOverlay.classList.remove("show");
-  modalOverlay.setAttribute("aria-hidden", "true");
-
-  if (modalFrame) {
-    modalFrame.onload = null;
-    modalFrame.src = "";
-  }
-
-  if (loading) loading.style.display = "block";
-  document.body.style.overflow = "";
-}
-
-document.querySelectorAll(".project-detail-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const id = btn.getAttribute("data-project-id");
-    openProjectModal(id);
-  });
-});
-
-closeBtn1?.addEventListener("click", closeProjectModal);
-closeBtn2?.addEventListener("click", closeProjectModal);
-
-modalOverlay?.addEventListener("click", (e) => {
-  if (e.target === modalOverlay) closeProjectModal();
-});
-
-window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && modalOverlay?.classList.contains("show")) {
-    closeProjectModal();
-  }
-});
-
-// ============================
-// On Load
-// ============================
-document.addEventListener("DOMContentLoaded", () => {
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // guard EmailJS init
-  if (window.emailjs) {
-    emailjs.init("at_MwKRnpK0Owe9uR");
-  } else {
-    console.warn("EmailJS not loaded");
-  }
-
-  applyCooldownOnLoad();
-  updateActiveNav(); // set active nav immediately
-});
+setTimeout(typeRole,2200);

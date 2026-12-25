@@ -1,422 +1,544 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <title>Nguyen Ngoc Thien Phuc - Full-Stack Developer Portfolio</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="images/developer.png" />
-  <link rel="preload" as="image" href="images/so-mi.webp" type="image/webp" />
-
-  <meta name="description"
-    content="Nguyen Ngoc Thien Phuc - Full-Stack Developer. I build scalable REST APIs, database-driven systems, and real-world projects including Smart Library System (AI) and Wealth Management Platform." />
-  <meta property="og:title" content="Nguyen Ngoc Thien Phuc - Full-Stack Developer Portfolio" />
-  <meta property="og:description"
-    content="ASP.NET Core | REST APIs | SQL Server | Docker | Real-world projects & demos." />
-  <meta property="og:image" content="images/so-mi.webp" />
-  <meta property="og:type" content="website" />
-</head>
-
-<body>
-  <header class="header">
-    <a href="#" class="logo">Nguyen Ngoc
-      <span>Thien Phuc</span>
-    </a>
-
-    <i class="bx bx-menu" id="menu-icon"></i>
-
-    <nav class="navbar">
-      <a href="#home" class="active">Home</a>
-      <a href="#education">Experience</a>
-      <a href="#projects">Core Projects</a>
-      <a href="https://app.nnthienphuc.me" target="_blank">
-        Wealth Management Platform
-      </a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <section class="home" id="home">
-  <div class="home-content">
-    <h1>Hi, It's <span>Thien Phuc</span></h1>
-    <h2 class="text-animation">I'm a <span></span></h2>
-
-    <p>
-      I'm a Full-Stack Developer with 9 months of hands-on experience
-      developing and maintaining RESTful APIs using
-      <strong>ASP.NET Core</strong> at S3WORK, complemented by practical
-      front-end experience with <strong>React</strong> and
-      <strong>React Native</strong>. I focus on building scalable web APIs,
-      clean layered architecture, optimized SQL Server databases, and modern
-      web applications.
-    </p>
-
-    <div class="actions-container">
-      <div class="social-icons">
-        <a
-          href="https://www.linkedin.com/in/nnthienphuc/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="bx bxl-linkedin"></i>
-        </a>
-
-        <a
-          href="https://github.com/nnthienphuc"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="bx bxl-github"></i>
-        </a>
-
-        <a href="mailto:nnthienphuc@gmail.com">
-          <i class="bx bxl-gmail"></i>
-        </a>
-      </div>
-
-      <div class="btn-group">
-        <a
-          href="CV/NguyenNgocThienPhuc_FullStack_EN.pdf"
-          class="btn"
-          target="_blank"
-          rel="noopener"
-        >
-          My Resume
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="home-img">
-    <img
-      src="images/so-mi.webp"
-      alt="Portrait of Thien Phuc"
-      style="width: 100%; height: auto"
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Thiên Phúc · Full-stack developer</title>
+    <link href="./style.css" rel="stylesheet" />
+    <meta
+      content="Explore Nguyễn Ngọc Thiên Phúc’s full-stack projects and experience building ASP.NET Core APIs, React applications and SQL Server systems."
+      name="description"
     />
-  </div>
-</section>
+    <link href="https://nnthienphuc.me/" rel="canonical" />
+    <meta content="website" property="og:type" />
+    <meta
+      content="Nguyễn Ngọc Thiên Phúc | Full-stack Developer"
+      property="og:title"
+    />
+    <meta
+      content="Explore Nguyễn Ngọc Thiên Phúc’s full-stack projects and experience building ASP.NET Core APIs, React applications and SQL Server systems."
+      property="og:description"
+    />
+    <meta content="https://nnthienphuc.me/" property="og:url" />
+    <meta content="summary" name="twitter:card" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://nnthienphuc.me/",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Nguyễn Ngọc Thiên Phúc",
+          "jobTitle": "Full-stack Developer",
+          "url": "https://nnthienphuc.me/",
+          "sameAs": [
+            "https://github.com/nnthienphuc",
+            "https://www.linkedin.com/in/nnthienphuc/"
+          ]
+        }
+      }
+    </script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+    ></script>
+    <script defer="True" src="./script.js"></script>
 
-  <section class="education" id="education">
-    <h1 class="heading">Experience</h1>
-    <div class="timeline-items">
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">Jan 2025 – Sep 2025</div>
-        <div class="timeline-content">
-          <h2>ASP.NET Back-end Intern at S3WORK</h2>
-          <p>
-            I interned at
-            <a href="https://s3work.vn/" target="_blank" style="color: #00ffee">S3WORK TECH COMPANY LIMITED</a>
-            as a Back-end Developer focusing on ASP.NET Core. Collaborating
-            closely with senior engineers to build scalable APIs and
-            enterprise-level backend features. Throughout the internship, I've
-            received strong feedback for writing clean, maintainable code and
-            quickly adapting to real-world development standards and
-            workflows.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">2023</div>
-        <div class="timeline-content">
-          <h2>Coursera</h2>
-          <p>
-            Throughout my collegiate studies, I recognized the imperative to
-            expand my expertise to advance within the challenging realm of
-            programming. Consequently, I embarked on a journey of
-            self-education through the Coursera platform when I had no classes
-            at university.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">2021</div>
-        <div class="timeline-content">
-          <h2>University</h2>
-          <p>
-            As an IT student at the Posts and Telecommunications Institute of
-            Technology (<a href="https://ptithcm.edu.vn/" target="_blank" style="color: #00ffee">PTIT</a>), my academic
-            journey began with an introduction to programming,
-            mentored by esteemed industry professionals holding Master's and
-            Doctoral degrees. Their guidance extended beyond theoretical
-            concepts, encompassing hands-on experience through practical
-            project work.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">2018</div>
-        <div class="timeline-content">
-          <h2>High School</h2>
-          <p>
-            Driven by a lifelong passion for math, my academic endeavors
-            brought me to enroll in a high school advanced math class. This
-            experience paved the way for my subsequent exploration of the
-            logical and systematic world of programming.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="projects" id="projects">
-    <div class="projects-box">
-      <h1 class="heading">Core Projects</h1>
-
-      <div class="wrapper">
-        <div class="project-item">
-          <img src="images/wealth-management-platform.jpg" alt="Wealth Management Platform" loading="lazy" />
-
-          <h2>Wealth Management Platform (Cloud-Native)</h2>
-
-          <div class="rating">
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star-half" id="star-half"></i>
-          </div>
-
-          <p>
-            A comprehensive, cloud-native wealth management platform designed
-            to monitor cash flow, bank accounts, credit, and investments
-            (Stocks & Crypto). The system handles complex financial
-            calculations - delivering near real-time PnL analytics aligned
-            with strict broker standards. Featuring a secure architecture,
-            intuitive asset allocation dashboards, and unique tools like
-            attaching technical charts to transaction notes, it provides a
-            seamless, mobile-first experience for absolute financial control.
-          </p>
-
-          <div class="project-actions" style="display: flex; gap: 10px; justify-content: center">
-            <button type="button" class="btn btn-outline project-detail-btn"
-              data-project-id="wealth-management-platform">
-              View Details
-            </button>
-            <a href="https://app.nnthienphuc.me" target="_blank" class="btn">
-              Live Project 🚀
-            </a>
-          </div>
-        </div>
-
-        <div class="project-item">
-          <img src="images/smart-library-ai.jpg" alt="Smart Library System" loading="lazy" />
-          <h2>Smart Library System (AI-powered) 🤖</h2>
-
-          <div class="rating">
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star-half" id="star-half"></i>
-          </div>
-
-          <p>
-            An intelligent library management system that digitalizes book
-            borrowing and returning workflows while integrating an AI Agent
-            for book search, recommendations, and natural language Q&amp;A.
-            The platform supports both librarians and readers via web and
-            mobile applications, replacing traditional manual processes with a
-            modern, scalable solution.
-          </p>
-
-          <div class="project-actions">
-            <button type="button" class="btn btn-outline project-detail-btn" data-project-id="smart-library-system">
-              View Demo & Details
-            </button>
-          </div>
-        </div>
-
-        <div class="project-item">
-          <img src="images/Supply-chain-ecosystem-infographic.jpg" alt="Supply Management" loading="lazy" />
-          <h2>Supply Management System (Distributed Database)</h2>
-
-          <div class="rating">
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-            <i class="bx bxs-star" id="star"></i>
-          </div>
-
-          <p>
-            A desktop application for managing inventory import and export
-            operations in a multi-branch company. The system covers employees,
-            warehouses, materials, purchase orders, and sales workflows, built
-            on a distributed database architecture with data fragmentation
-            across multiple servers to ensure consistency, security, and
-            scalability.
-          </p>
-
-          <div class="project-actions">
-            <button type="button" class="btn btn-outline project-detail-btn" data-project-id="supply-distributed-db">
-              View Demo & Details
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="services" id="services">
-  <h1 class="heading">Services</h1>
-
-  <div class="services-container">
-    <div class="service-box">
-      <div class="service-info">
-        <h2>Full-Stack Web Development</h2>
-        <p>
-          Building end-to-end applications with C# and ASP.NET Core REST APIs,
-          responsive React web interfaces, and React Native mobile applications.
-          Experienced with SQL Server and PostgreSQL, JWT authentication,
-          Docker-based development, and cloud deployment using Azure, Render,
-          Vercel, and Cloudflare.
-        </p>
-      </div>
-    </div>
-
-    <div class="service-box">
-      <div class="service-info">
-        <h2>Desktop Application Development</h2>
-        <p>
-          Building desktop applications with C#/.NET and Java, focusing on
-          business logic, database integration, role-based access, and reliable
-          data processing. Experienced with SQL Server, MySQL, WinForms,
-          DevExpress, stored procedures, and distributed database systems for
-          multi-branch business applications.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-  <section class="contact" id="contact">
-    <h1 class="heading">
-      Contact <span>Me</span>
-      <br />
-    </h1>
-
-    <!-- <form action = ""> -->
-    <div class="form-group">
-      <div class="input-group">
-        <div class="input-box">
-          <input type="text" id="toName" placeholder="Full name" />
-          <input type="email" id="toEmail" placeholder="Email" />
-          <input type="tel" id="phone" placeholder="Phone Number" />
-
-          <!-- honeypot anti-spam -->
-          <input type="text" id="company" name="company" autocomplete="off" tabindex="-1" aria-hidden="true"
-            class="honeypot" />
-        </div>
-      </div>
-
-      <div class="input-group-2">
-        <textarea name="" id="message" cols="80" rows="10" placeholder="Your Message"></textarea>
-        <button type="button" onclick="sendMail()" class="btn" id="sendBtn" data-original-text="Send Message">
-          Send Message
-        </button>
-
-        <p id="formStatus" class="form-status" aria-live="polite"></p>
-      </div>
-    </div>
-    <!-- </form> -->
-  </section>
-
-  <footer class="footer">
-    <div class="social">
-      <a href="https://www.linkedin.com/in/nnthienphuc/" target="_blank" rel="noopener noreferrer"><i
-          class="bx bxl-linkedin"></i></a>
-      <a href="https://github.com/nnthienphuc" target="_blank" rel="noopener noreferrer"><i
-          class="bx bxl-github"></i></a>
-      <a href="mailto:nnthienphuc@gmail.com"><i class="bx bxl-gmail"></i></a>
-    </div>
-
-    <ul class="list">
-      <li>
-        <a href="#">FAQ</a>
-      </li>
-
-      <li>
-        <a href="#">About Me</a>
-      </li>
-
-      <li>
+    
+  </head>
+  <body>
+    <header class="mast">
+      <a aria-label="Thiên Phúc" class="mark" href="#home">tp.</a>
+      <nav>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
         <a href="#services">Services</a>
-      </li>
-
-      <li>
         <a href="#contact">Contact</a>
-      </li>
-    </ul>
-    <p class="copyright">
-      &copy; <span id="year"></span> Nguyen Ngoc Thien Phuc. All Rights
-      Reserved
-    </p>
-  </footer>
-
-  <!-- ===== Project Details Modal ===== -->
-  <div class="modal-overlay" id="projectModal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" type="button" id="modalCloseBtn" aria-label="Close">
-        <i class="bx bx-x"></i>
-      </button>
-
-      <h2 class="modal-title" id="modalTitle">Project Title</h2>
-
-      <div class="modal-body">
-        <div class="modal-section">
-          <h3>Project Demo Video</h3>
-          <p class="video-note">
-            This is a demo walkthrough of the project. The video may take a
-            few seconds to load.
+      </nav>
+      <div class="controls">
+        <button id="language" type="button">VI</button>
+        <button id="theme" type="button">Dark</button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" id="home">
+        <div class="intro">
+          <h1><span>Hi, it's</span><br /><em>Thien Phuc</em></h1>
+          <strong aria-hidden="true" id="typing-role"
+            >Full-stack Developer</strong
+          >
+          <p>
+            I design and build scalable web applications with ASP.NET Core,
+            React, and SQL Server—from clean RESTful APIs and database schemas
+            to responsive interfaces.
           </p>
-        </div>
-        <div class="modal-video">
-          <div class="video-loading" id="videoLoading">
-            Loading demo video…
+          <div class="actions">
+            <a class="button" href="#projects">Explore my work</a>
+            <div class="cv">
+              Résumé
+              <a
+                download="NguyenNgocThienPhuc_FullStack_EN.pdf"
+                href="./CV/NguyenNgocThienPhuc_FullStack_EN.pdf"
+                >EN</a
+              >
+              ·
+              <a
+                download="NguyenNgocThienPhuc_FullStack_VI.pdf"
+                href="./CV/NguyenNgocThienPhuc_FullStack_VI.pdf"
+                >VI</a
+              >
+            </div>
           </div>
-
-          <iframe id="modalFrame" src="" title="Project demo video" frameborder="0"
-            allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         </div>
-
-        <div class="modal-section">
-          <h3>Main Features</h3>
-          <p id="modalDescription"></p>
+        <div class="portrait">
+          <div>
+            <img alt="Portrait of Thiên Phúc" src="./images/thien-phuc.webp" />
+          </div>
         </div>
-
-        <div class="modal-section">
-          <h3>Tech Stack</h3>
-          <div class="tech-grid" id="modalTech"></div>
+      </section>
+      <section id="projects">
+        <h2>Selected projects</h2>
+        <div class="grid">
+          <article class="featured">
+            <div>
+              <img alt="" loading="lazy" src="./images/wealth-management.png" />
+              <h3>Wealth Management Platform (Cloud-Native)</h3>
+              <p>
+                A full-stack multi-currency investment tracking platform for
+                equities and crypto. Supports buy/sell/dividend workflows with
+                automated fee and tax calculations, segregated VND/USD realized
+                P&amp;L reporting, delayed market quotes, and a responsive
+                investor dashboard with privacy masking.
+              </p>
+              <div class="chips">
+                <span>C#</span>
+                <span>ASP.NET Core Web API</span>
+                <span>EF Core</span>
+                <span>SQL Server</span>
+                <span>React (Vite)</span>
+                <span>TailwindCSS</span>
+                <span>Docker</span>
+                <span>Azure</span>
+                <span>Render</span>
+              </div>
+              <div class="meta">
+                <a href="https://app.nnthienphuc.me">Open live app</a>
+                <a
+                  href="https://drive.google.com/file/d/1aZ1nwTcVQXKgQFtaw2OTGgAawxhIfH-d/preview"
+                  >Watch demo</a
+                >
+                <a
+                  href="https://github.com/nnthienphuc/Wealth_Management_Platform"
+                  >GitHub</a
+                >
+              </div>
+            </div>
+            <div class="wm">
+              <div class="wb">
+                <small>● ● ●　app.nnthienphuc.me</small>
+                <div>
+                  <button aria-pressed="true" data-panel="0">
+                    Portfolio preview
+                  </button>
+                  <button aria-pressed="false" data-panel="1">
+                    Architecture
+                  </button>
+                  <button aria-pressed="false" data-panel="2">
+                    Engineering
+                  </button>
+                </div>
+              </div>
+              <div class="wp">
+                <b>Portfolio overview</b>
+                <p>Illustrative portfolio · VND</p>
+                <button aria-pressed="false" id="wm-mask">Mask amounts</button>
+                <div class="wg four">
+                  <div class="wc">
+                    Total assets<strong data-value="120.000.000"
+                      >120.000.000</strong
+                    >
+                  </div>
+                  <div class="wc">
+                    Cash<strong data-value="24.000.000">24.000.000</strong>
+                  </div>
+                  <div class="wc">
+                    Unrealized gain<strong data-value="+6.000.000"
+                      >+6.000.000</strong
+                    >
+                  </div>
+                  <div class="wc">
+                    Realized gain<strong data-value="+2.000.000"
+                      >+2.000.000</strong
+                    >
+                  </div>
+                </div>
+                <div class="wg">
+                  <div class="wc">
+                    <b>Assets by account</b>
+                    <div class="chart">
+                      <i class="allocation-1"></i>
+                      <div>TCBS · 60%<br />Binance · 20%<br />TCB · 20%</div>
+                    </div>
+                  </div>
+                  <div class="wc">
+                    <b>Investments by holding</b>
+                    <div class="chart">
+                      <i class="allocation-2"></i>
+                      <div>FPT · 50%<br />VNM · 25%<br />BTC · 25%</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="wc">
+                  <b>Recent trades</b>
+                  <table>
+                    <tr>
+                      <th>Date</th>
+                      <th>Side</th>
+                      <th>Asset</th>
+                      <th>Quantity</th>
+                    </tr>
+                    <tr>
+                      <td>18/12/26</td>
+                      <td>Buy</td>
+                      <td>FPT</td>
+                      <td>100</td>
+                    </tr>
+                    <tr>
+                      <td>16/12/26</td>
+                      <td>Sell</td>
+                      <td>VNM</td>
+                      <td>50</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+              <div class="wp" hidden="">
+                <b>How the application fits together</b>
+                <figure class="flow">
+                  <figcaption>Trade and attachment data flow</figcaption>
+                  <div class="flow-node">
+                    <b>Web client</b>
+                    <small>React · Vercel</small>
+                  </div>
+                  <div class="edge">
+                    <small>HTTPS / JSON</small>
+                    <i aria-hidden="true"></i>
+                  </div>
+                  <div class="flow-node">
+                    <b>REST API</b>
+                    <small>ASP.NET Core · Render</small>
+                  </div>
+                  <div class="fork">
+                    <div>
+                      <div class="edge">
+                        <small>Save trade</small>
+                        <i aria-hidden="true"></i>
+                      </div>
+                      <div class="flow-node">
+                        <b>Azure SQL</b>
+                        <small>EF Core</small>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="edge">
+                        <small>Upload chart</small>
+                        <i aria-hidden="true"></i>
+                      </div>
+                      <div class="flow-node">
+                        <b>Blob Storage</b>
+                        <small>Azure Blob API</small>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+              </div>
+              <div class="wp" hidden="">
+                <b>Inside the implementation</b>
+                <div class="wg">
+                  <div class="wc">
+                    <b>Cost basis and returns</b>
+                    <p>
+                      Average cost tracks the cost of a position. Gains on sales
+                      are reported separately from gains on open holdings.
+                    </p>
+                  </div>
+                  <div class="wc">
+                    <b>Market prices</b>
+                    <p>
+                      Background workers refresh the quotes used to value stocks
+                      and crypto.
+                    </p>
+                  </div>
+                  <div class="wc">
+                    <b>Trade journal</b>
+                    <p>
+                      Attach a chart to a trade note to keep the reasoning
+                      behind a buy or sell decision.
+                    </p>
+                  </div>
+                  <div class="wc">
+                    <b>Account access</b>
+                    <p>
+                      JWT authenticates API requests. SendGrid delivers
+                      activation and password reset emails.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <details>
+              <summary>Inside the project</summary>
+              <p>
+                The platform calculates average cost and realized and unrealized
+                gains. Background workers refresh market prices, and SendGrid
+                handles account activation and password resets. The React client
+                and REST API deploy independently, with data and chart images
+                stored on Azure.
+              </p>
+              <dl>
+                <dt>Backend</dt>
+                <dd>
+                  ASP.NET Core Web API, EF Core, Hosted Services (Background
+                  Workers)
+                </dd>
+                <dt>Frontend</dt>
+                <dd>React (Vite), TailwindCSS, Axios</dd>
+                <dt>Database &amp; Storage</dt>
+                <dd>Azure SQL Database, Azure Blob Storage</dd>
+                <dt>Auth &amp; APIs</dt>
+                <dd>JWT, Google OAuth, SendGrid Email API</dd>
+                <dt>Infrastructure</dt>
+                <dd>Render (BE), Vercel (FE), Cloudflare (DNS/Security)</dd>
+              </dl>
+            </details>
+          </article>
+          <article>
+            <img alt="" loading="lazy" src="./images/smart-library.png" />
+            <h3>Smart Library System (AI-powered) 🤖</h3>
+            <p>
+              A web and mobile library system for borrowing, returns and
+              catalogue searches. An n8n workflow uses Pinecone and Gemini to
+              answer questions and recommend books from uploaded documents.
+            </p>
+            <div class="chips">
+              <span>ASP.NET Core</span>
+              <span>React</span>
+              <span>React Native</span>
+              <span>PostgreSQL</span>
+              <span>n8n</span>
+              <span>Pinecone</span>
+              <span>Gemini</span>
+            </div>
+            <div class="meta">
+              <a
+                href="https://drive.google.com/file/d/11-u6CL-ASD72iss3-mxdSB1X3esIHTyM/preview"
+                >Watch demo</a
+              >
+              <a href="https://github.com/nnthienphuc/Smart_Library_System"
+                >GitHub</a
+              >
+            </div>
+          </article>
+          <article>
+            <img alt="" loading="lazy" src="./images/supply-management.jpg" />
+            <h3>Supply Management System (Distributed Database)</h3>
+            <p>
+              A WinForms inventory application for two branches. SQL Server
+              stores transactions by branch, and stored procedures validate
+              goods receipts against purchase orders and generate reports.
+            </p>
+            <div class="chips">
+              <span>C# WinForms</span>
+              <span>DevExpress</span>
+              <span>SQL Server</span>
+              <span>Distributed database</span>
+            </div>
+            <div class="meta">
+              <a
+                href="https://drive.google.com/file/d/1b33B0FycZAJi3h8wohtXuhV6aMFUJcjN/preview"
+                >Watch demo</a
+              >
+              <a
+                href="https://github.com/nnthienphuc/PTIT-Co-So-Du-Lieu-Phan-Tan-De-Tai-Quan-Ly-Vat-Tu"
+                >GitHub</a
+              >
+            </div>
+          </article>
         </div>
+      </section>
+      <section id="experience">
+        <h2>Experience &amp; Learning</h2>
+        <div class="row">
+          <span class="label">Nov 2026 – Present</span>
+          <div>
+            <h3>IT Technician / Full-stack Support</h3>
+            <a href="https://smarttrust.vn/"
+              >Smart Trust Consulting and Investment Co., Ltd</a
+            >
+            <ul>
+              <li>
+                Manage company domains, DNS, hosting/VPS, Lark Workspace, and
+                office IT infrastructure (hardware, network, and
+                troubleshooting).
+              </li>
+              <li>
+                Gather requirements, ideate, design, develop, and deploy
+                websites and internal web applications for clients and internal
+                teams—including building an internal HR &amp; Admin management
+                system.
+              </li>
+              <li>
+                Support software testing and coordinate back-office preparation
+                for iOS/Android app store deployments (D-U-N-S, Apple Developer,
+                Google Play).
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">9 Months</span>
+          <div>
+            <h3>ASP.NET Core Back-end Intern</h3>
+            <a href="https://s3work.vn/">S3WORK Technology Co., Ltd</a>
+            <ul>
+              <li>
+                Developed and maintained back-end modules for a retail
+                management system using C#, ASP.NET Core, and SQL Server.
+              </li>
+              <li>
+                Built RESTful APIs and implemented data persistence layers with
+                Entity Framework Core.
+              </li>
+              <li>
+                Collaborated with the team on debugging, testing, and delivering
+                scheduled features.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label"></span>
+          <div>
+            <h3>Software Engineering</h3>
+            <a href="https://ptithcm.edu.vn/"
+              >Posts and Telecommunications Institute of Technology (PTIT
+              HCM)</a
+            >
+            <ul>
+              <li>
+                Studied Software Engineering at PTIT Ho Chi Minh City campus.
+              </li>
+              <li>
+                Focused on back-end architecture, relational databases, and
+                full-stack web development.
+              </li>
+              <li>
+                Achieved English proficiency certification (TOEIC LR 670).
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label"></span>
+          <div>
+            <h3>Continuous Learning</h3>
+            <ul>
+              <li>
+                Practice Java Data Structures &amp; Algorithms on LeetCode using
+                IntelliJ IDEA and JUnit tests (no inline AI autocompletion).
+              </li>
+              <li>
+                Continuously refine full-stack system design, API optimization,
+                and cloud deployment skills.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section id="services">
+        <h2>Services</h2>
+        <div class="grid">
+          <article>
+            <h3>Back-end &amp; API Engineering</h3>
+            <p>
+              Designing and building maintainable RESTful APIs and business
+              logic with C#, ASP.NET Core Web API, and Entity Framework Core
+              (Fluent API), including authentication, authorization, and complex
+              calculation workflows.
+            </p>
+          </article>
+          <article>
+            <h3>Full-stack Web Development</h3>
+            <p>
+              Building end-to-end web applications pairing ASP.NET Core
+              back-ends with responsive React (Vite) and TailwindCSS front-ends,
+              ensuring clean architecture and smooth API integration.
+            </p>
+          </article>
+          <article>
+            <h3>Database Design &amp; Optimization</h3>
+            <p>
+              Modeling relational databases in SQL Server and Azure SQL, writing
+              optimized queries, managing migrations, containerizing with
+              Docker, and deploying apps to Render and Azure Storage.
+            </p>
+          </article>
+          <article>
+            <h3>IT Support &amp; Helpdesk</h3>
+            <p>
+              Managing domains, DNS, hosting/VPS, Lark Workspace, and office IT
+              infrastructure, alongside troubleshooting hardware/network issues
+              and coordinating app/web deployments.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="contact">
+        <div class="contact-intro">
+          <h2>Get in touch</h2>
+          <div class="actions">
+            <a class="button" href="mailto:nnthienphuc@gmail.com">Email</a>
+            <a class="button" href="https://www.linkedin.com/in/nnthienphuc/"
+              >LinkedIn</a
+            >
+            <a class="button" href="https://github.com/nnthienphuc">GitHub</a>
+          </div>
+        </div>
+        <div class="compose">
+          <h3>Write a message</h3>
+          <form>
+            <label
+              >Full name<input autocomplete="name" name="sender" required=""
+            /></label>
+            <label
+              >Email<input
+                autocomplete="email"
+                name="email"
+                required=""
+                type="email"
+            /></label>
+            <label
+              >Phone (optional)<input
+                autocomplete="tel"
+                name="phone"
+                type="tel"
+            /></label>
+            <label
+              >Message<textarea name="message" required="" rows="4"></textarea>
+            </label>
+            <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" />
+            <button class="button">Send message</button>
+            <p id="form-status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="signature">
+      <div class="colophon">
+        <span>Built with clean code &amp; attention to detail.</span><br />©
+        <time id="copyright-year">2026</time> Nguyễn Ngọc Thiên Phúc. All rights
+        reserved.
       </div>
-
-      <div class="modal-footer">
-        <a class="btn btn-outline" id="modalGithub" href="#" target="_blank" rel="noopener">
-          GitHub Source
-        </a>
-
-        <a class="btn" id="modalLiveProject" href="#" target="_blank" rel="noopener" style="display: none">
-          Live Project 🚀
-        </a>
-
-        <button class="btn btn-outline" type="button" id="modalCloseBtn2" style="border-color: #555; color: #ccc">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script src="script.js"></script>
-</body>
-
+    </footer>
+  </body>
 </html>
