@@ -1079,3 +1079,30 @@ address {
 .controls .switch[aria-checked="true"] .switch-opt:nth-child(2) {
   color: var(--ink);
 }
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fc92b3;
+  color: #271627;
+  font: 800 0.95rem/1 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.mark span {
+  color: #b52262;
+  margin-left: 1px;
+}
+
+.mark:hover {
+  color: #271627;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px color-mix(in srgb, #fc92b3 45%, transparent);
+}
