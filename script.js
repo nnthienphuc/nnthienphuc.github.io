@@ -104,7 +104,8 @@ const translated = [];
 while (walker.nextNode()) {
   const node = walker.currentNode;
   const english = node.nodeValue;
-  const vietnamese = dictionary[english.trim()];
+  const normalized = english.trim().replace(/\s+/g, ' ');
+  const vietnamese = dictionary[normalized];
   if (typeof vietnamese === 'string') {
     translated.push([node, english, english.replace(english.trim(), vietnamese)]);
   }
