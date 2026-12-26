@@ -1138,3 +1138,110 @@ address {
 :root:not([data-theme="dark"]) .featured .wm {
   border-color: #d6d1e2;
 }
+
+/* Center alternating timeline for Experience & Learning */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding: 12px 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 2px var(--line);
+  transform: translateX(-50%);
+}
+
+.timeline-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(20px, 2.5vw, 28px);
+  min-width: 0;
+}
+
+.timeline-item:nth-child(odd) .timeline-card {
+  grid-column: 1;
+  margin-right: 32px;
+}
+
+.timeline-item:nth-child(even) .timeline-card {
+  grid-column: 2;
+  margin-left: 32px;
+}
+
+.timeline-card .label {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.timeline-card h3 {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  margin: 4px 0 6px;
+}
+
+.timeline-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--sub);
+}
+
+.timeline-card li {
+  margin: 0.45em 0;
+}
+
+@media (max-width: 760px) {
+  .timeline::before {
+    left: 10px;
+    transform: none;
+  }
+
+  .timeline-item {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-dot {
+    left: 10px;
+    transform: translateX(-50%);
+  }
+
+  .timeline-item:nth-child(odd) .timeline-card,
+  .timeline-item:nth-child(even) .timeline-card {
+    grid-column: 1;
+    margin: 0 0 0 32px;
+  }
+}
