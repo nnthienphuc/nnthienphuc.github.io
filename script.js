@@ -4,6 +4,10 @@ const dictionary = {
   "Software Engineering": "Kỹ thuật phần mềm",
   "Posts and Telecommunications Institute of Technology (PTIT HCM)": "Học viện Công nghệ Bưu chính Viễn thông cơ sở TP.HCM",
   "Continuous Learning": "Học tập liên tục",
+  "Back-end & API Engineering": "Phát triển Back-end & API",
+  "Full-stack Web Development": "Phát triển Web Full-stack",
+  "Database Design & Optimization": "Thiết kế & Tối ưu Cơ sở dữ liệu",
+  "IT Support & Helpdesk": "Hỗ trợ CNTT & Helpdesk",
   "Hi, it's": "Chào bạn, mình là",
   "Thien Phuc": "Thiên Phúc",
   "I design and build scalable web applications with ASP.NET Core, React, and SQL Server—from clean RESTful APIs and database schemas to responsive interfaces.": "Mình thiết kế và phát triển ứng dụng web với ASP.NET Core, React và SQL Server — từ xây dựng RESTful API, tối ưu cơ sở dữ liệu đến giao diện người dùng mượt mà.",
@@ -81,7 +85,7 @@ const dictionary = {
   "Studied Software Engineering at PTIT Ho Chi Minh City campus.": "Theo học chuyên ngành Kỹ thuật Phần mềm tại Học viện Công nghệ Bưu chính Viễn thông (PTIT) cơ sở TP.HCM.",
   "Focused on back-end architecture, relational databases, and full-stack web development.": "Tập trung vào kiến trúc back-end, cơ sở dữ liệu quan hệ và phát triển web full-stack.",
   "Achieved English proficiency certification (TOEIC LR 670).": "Đạt chứng chỉ tiếng Anh TOEIC LR 670.",
-  "Practice Java Data Structures & Algorithms on LeetCode using IntelliJ IDEA and JUnit tests (no inline AI autocompletion).": "Luyện tập Cấu trúc dữ liệu & Giải thuật bằng Java trên LeetCode (viết và kiểm thử JUnit local trên IntelliJ IDEA, không dùng AI tự động điền code).",
+  "Practice Data Structures & Algorithms": "Luyện tập Cấu trúc dữ liệu & Giải thuật",
   "Continuously refine full-stack system design, API optimization, and cloud deployment skills.": "Liên tục trau dồi tư duy thiết kế hệ thống full-stack, tối ưu API và triển khai cloud.",
   "A full-stack multi-currency investment tracking platform for equities and crypto. Supports buy/sell/dividend workflows with automated fee and tax calculations, segregated VND/USD realized P&L reporting, delayed market quotes, and a responsive investor dashboard with privacy masking.": "Nền tảng quản lý danh mục đầu tư đa tiền tệ (chứng khoán & crypto) full-stack. Hỗ trợ nghiệp vụ mua/bán/cổ tức kèm tự động tính phí và thuế, tách bạch lãi/lỗ đã thực hiện theo VND/USD, cập nhật giá thị trường trễ và dashboard có chế độ ẩn số liệu nhạy cảm.",
   "A web and mobile library system for borrowing, returns and catalogue searches. An n8n workflow uses Pinecone and Gemini to answer questions and recommend books from uploaded documents.": "Hệ thống thư viện trên web và di động hỗ trợ mượn trả và tra cứu danh mục sách. Quy trình n8n dùng Pinecone và Gemini để trả lời câu hỏi và gợi ý sách dựa trên tài liệu tải lên.",
@@ -150,10 +154,8 @@ theme.addEventListener('click', () => {
   refresh();
 });
 
-// EmailJS setup
-if (window.emailjs) {
-  emailjs.init({ publicKey: 'at_MwKRnpK0Owe9uR' });
-}
+// Cloudflare Worker + Resend setup
+const WORKER_URL = 'https://portfolio-contact.nnthienphuc.workers.dev';
 
 const form = document.querySelector('form');
 const submitBtn = form.querySelector('button');
@@ -180,17 +182,12 @@ form.addEventListener('submit', async event => {
     return;
   }
 
-  const toName = data.get('sender')?.toString().trim() || '';
-  const toEmail = data.get('email')?.toString().trim() || '';
-  const phone = data.get('phone')?.toString().trim() || 'Not provided';
-  const message = data.get('message')?.toString().trim() || '';
-
-  const params = {
-    toName,
-    toEmail,
+  const payload = {
+    toName: data.get('sender')?.toString().trim() || '',
+    toEmail: data.get('email')?.toString().trim() || '',
     phone: data.get('phone')?.toString().trim() || 'Not provided / Không cung cấp',
-    message,
-    subject: `[nnthienphuc.com] Cảm ơn ${toName} đã liên hệ | Thanks for reaching out!`
+    message: data.get('message')?.toString().trim() || '',
+    website: data.get('website')?.toString() || '',
   };
 
   isSending = true;
@@ -200,7 +197,13 @@ form.addEventListener('submit', async event => {
   if (statusEl) statusEl.textContent = '';
 
   try {
-    await emailjs.send('service_aubetcr', 'template_287p8yr', params);
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error('Request failed');
 
     remember('lastEmailSent', String(Date.now()));
     form.reset();
