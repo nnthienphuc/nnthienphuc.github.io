@@ -187,8 +187,9 @@ form.addEventListener('submit', async event => {
   const params = {
     toName,
     toEmail,
-    phone,
-    message
+    phone: data.get('phone')?.toString().trim() || 'Not provided / Không cung cấp',
+    message,
+    subject: `[nnthienphuc.com] Cảm ơn ${toName} đã liên hệ / Thanks for reaching out!`
   };
 
   isSending = true;
