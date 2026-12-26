@@ -1245,3 +1245,8 @@ address {
     margin: 0 0 0 32px;
   }
 }
+
+#form-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
