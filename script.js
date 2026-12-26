@@ -187,11 +187,23 @@ form.addEventListener('submit', async event => {
   const params = {
     toName,
     toEmail,
-    phone,
+    phone: phone === 'Not provided' && vi ? 'Không cung cấp' : phone,
     message,
     subject: vi
-      ? `Cảm ơn ${toName} đã liên hệ với Thiên Phúc!`
-      : `Thanks for reaching out, ${toName}!`
+      ? `[nnthienphuc.com] Cảm ơn ${toName} đã liên hệ!`
+      : `[nnthienphuc.com] Thanks for reaching out, ${toName}!`,
+    greeting: vi ? `Chào ${toName},` : `Hi ${toName},`,
+    intro: vi
+      ? 'Mình gửi email này để xác nhận đã nhận được thông tin bạn để lại tại nnthienphuc.com. Cảm ơn bạn đã quan tâm và dành thời gian kết nối. Mình sẽ xem qua nội dung và sớm liên hệ lại để chúng ta trao đổi trực tiếp.'
+      : 'I’m reaching out to confirm that I’ve received your message submitted via nnthienphuc.com. Thank you for taking the time to connect. I’ll review your details and get back to you shortly so we can discuss further directly.',
+    detailsLabel: vi ? 'Thông tin bạn đã gửi:' : 'Summary of your submission:',
+    nameLabel: vi ? 'Họ và tên' : 'Name',
+    phoneLabel: vi ? 'Điện thoại' : 'Phone',
+    messageLabel: vi ? 'Nội dung' : 'Message',
+    closing: vi
+      ? 'Nếu cần bổ sung thông tin gấp, bạn có thể phản hồi trực tiếp email này.'
+      : 'If there is anything urgent you’d like to add, feel free to reply directly to this email.',
+    signOff: vi ? 'Trân trọng,' : 'Best regards,'
   };
 
   isSending = true;
@@ -201,7 +213,6 @@ form.addEventListener('submit', async event => {
   if (statusEl) statusEl.textContent = '';
 
   try {
-    await emailjs.send('service_aubetcr', 'template_vm5242a', params);
     await emailjs.send('service_aubetcr', 'template_287p8yr', params);
 
     remember('lastEmailSent', String(Date.now()));
